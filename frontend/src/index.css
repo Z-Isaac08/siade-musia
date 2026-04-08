@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Design System: Industrial Cyber */
+  --color-brand-950: #020617; /* Slate 950 */
+  --color-brand-900: #0f172a; /* Slate 900 */
+  --color-surface-900: #18181b; /* Zinc 900 */
+  --color-surface-800: #27272a; /* Zinc 800 */
+
+  --color-cyber-cyan: #22d3ee; /* Cyan 400 */
+  --color-cyber-amber: #f59e0b; /* Amber 500 */
+  --color-cyber-red: #ef4444; /* Red 500 */
+
+  --font-display: 'Outfit', 'Inter', sans-serif;
+
+  --radius-cyber: 4px;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-950 text-slate-100 font-sans antialiased;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-surface-900/40 backdrop-blur-md border border-white/10;
+  }
+
+  .cyber-glow {
+    box-shadow: 0 0 15px currentColor;
+  }
+}

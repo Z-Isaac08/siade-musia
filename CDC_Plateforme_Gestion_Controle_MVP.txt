@@ -1,0 +1,148 @@
+
+CAHIER DES CHARGES
+Plateforme de Gestion et de Contrôle
+du Robot Agent de Surveillance
+Version MVP - Prototype Fonctionnel
+ChampInformationRéférenceCDC-PGCR-MVP-V1.0Version1.0DateAvril 2026ContextePrototype virtuel (simulation)PaysCôte d'IvoireStatutEn cours de développementDocument liéCDC-RASDC-V1.0 (Robot Agent de Surveillance)
+
+1. Présentation générale
+
+1.1 Contexte
+Le CDC-RASDC-V1.0 définit un robot mobile autonome de surveillance de datacenter communiquant via WebSocket avec un serveur central FastAPI et un tableau de bord React. La Plateforme de Gestion et de Contrôle (PGC) est le système logiciel central qui reçoit, traite et expose toutes les données issues du robot, et qui offre aux opérateurs une interface unique de supervision et d'intervention.
+
+1.2 Objectif du MVP
+Concevoir et développer en moins d'une semaine un prototype fonctionnel de la plateforme couvrant les fonctions strictement essentielles : supervision temps réel, gestion des alertes, commandes de base du robot, configuration système et gestion des utilisateurs.
+
+1.3 Parties prenantes
+Partie prenanteRôleÉquipe de développementConception, développement et test de la plateformeOpérateur de surveillanceSupervision temps réel, acquittement des alertes, commandes robotAdministrateur systèmeConfiguration, gestion des utilisateurs, audit
+1.4 Périmètre
+Ce document couvre exclusivement la plateforme logicielle (backend + frontend). Le robot, son firmware et son environnement de simulation (ROS 2 / Gazebo) sont décrits dans le CDC-RASDC-V1.0. La PGC consomme les données produites par le robot via l'interface WebSocket et l'API REST déjà définie.
+
+
+2. Architecture technique
+
+2.1 Vue d'ensemble
+La plateforme adopte une architecture trois couches simple et directement développable :
+
+CoucheComposantTechnologieFrontendInterface opérateur (tableau de bord)React.jsBackendServeur central, API REST, logique métierPython + FastAPIDonnéesStockage des alertes, logs, utilisateursPostgreSQLTemps réelCommunication bidirectionnelle robot ? plateformeWebSocket (WSS)
+2.2 Interfaces avec le robot
+La plateforme se connecte au robot via deux interfaces déjà spécifiées dans le CDC-RASDC-V1.0 :
+• WebSocket (WSS) : réception des données capteurs, position, alertes et état du robot en temps réel
+• API REST (FastAPI) : envoi des commandes vers le robot (point cible, pause, reprise, retour station)
+
+2.3 Sécurité des communications
+• Toutes les communications chiffrées en TLS 1.3
+• Flux WebSocket en WSS (WebSocket Secure)
+• Authentification JWT pour l'API REST
+• Réseau WiFi avec VLAN dédié au robot (hérité du CDC robot)
+
+
+3. Fonctionnalités MVP
+
+3.1 Supervision temps réel
+C'est la fonctionnalité principale, utilisée en permanence par l'opérateur. Le tableau de bord affiche en continu :
+
+ÉlémentDescriptionPriorité MVPCarte interactivePosition du robot en temps réel sur la carte du datacenter. Zones restreintes et station de recharge identifiées.EssentielFlux vidéoUn seul flux actif à la fois : caméra RGB par défaut, bouton de bascule vers la caméra thermique.EssentielÉtat des capteursValeur instantanée de chaque capteur avec indicateur visuel : vert (normal) / rouge (anormal).EssentielÉtat du robotNiveau de batterie et mode actuel (patrouille / alerte / recharge / arrêt), toujours visibles.EssentielAlertes activesZone dédiée listant les alertes en cours avec type, horodatage et bouton d'acquittement.Essentiel
+3.2 Gestion des alertes
+3.2.1 Niveaux de criticité
+NiveauCouleurExemples d'anomaliesCritiqueRougeIncendie, intrusion, fuite d'eauAvertissementOrangeSurchauffe modérée, humidité anormaleInfoBleuBatterie faible, perte de connexion temporaire
+3.2.2 Comportement des alertes
+• Affichage immédiat avec notification visuelle (bandeau coloré) et signal sonore navigateur
+• L'alerte reste affichée jusqu'à acquittement explicite par l'opérateur
+• Escalade : toute alerte critique non acquittée dans les 5 minutes déclenche un rappel sonore répété et un marquage visuel renforcé
+
+3.2.3 Historique des alertes
+• Journal consultable par l'opérateur et l'admin
+• Filtres disponibles : date, type d'anomalie, niveau de criticité, statut (acquittée / non traitée)
+• Chaque entrée contient : horodatage, type, zone concernée, statut, identité de l'opérateur ayant acquitté
+
+3.3 Contrôle et commande du robot
+Fonctionnalité nice-to-have intégrée au MVP dans sa forme minimale. Toute commande nécessite une confirmation avant exécution (popup de validation).
+
+CommandeDescriptionProfil autoriséEnvoi vers point cibleClic sur la carte ? le robot se dirige vers le point sélectionnéOpérateur + AdminPauseArrêt du robot sur place temporairementOpérateur + AdminRepriseRelance de la patrouille normaleOpérateur + AdminRetour stationRappel manuel du robot à la station de rechargeOpérateur + AdminJoystick virtuelPilotage directionnel directReporté à V2
+3.4 Configuration du système
+Réservé exclusivement au profil Admin.
+
+3.4.1 Seuils d'alerte
+• Température ambiante (défaut : 27°C selon norme ASHRAE)
+• Température incendie (défaut : 50°C)
+• Humidité min/max (défaut : 40% - 60%)
+• Niveau de criticité associé à chaque seuil configurable
+
+3.4.2 Zones du datacenter
+• Définition et modification des zones restreintes sur la carte
+• Définition des zones prioritaires à fréquence de passage renforcée
+• Positionnement de la station de recharge
+
+3.4.3 Patrouilles
+• Définition du circuit de patrouille standard en mode textuel (liste ordonnée des zones à visiter)
+• Paramétrage de la fréquence de passage par zone selon le niveau de risque
+• Configuration des plages horaires de patrouille active
+
+3.4.4 Paramètres généraux
+• Délai d'escalade des alertes non acquittées (défaut : 5 minutes)
+• Durée d'inactivité avant expiration de session (défaut : 30 minutes)
+
+3.5 Gestion des utilisateurs
+Réservé exclusivement au profil Admin.
+
+3.5.1 Profils et droits
+ProfilDroitsAdminAccès complet : configuration, gestion des utilisateurs, consultation des logs et du journal d'audit, toutes les commandes robotOpérateurSupervision temps réel, acquittement des alertes, commandes robot, consultation de l'historique
+3.5.2 Gestion des comptes
+• Création, modification et désactivation de comptes utilisateurs
+• Réinitialisation de mot de passe
+• Attribution du rôle à chaque compte
+
+3.5.3 Sécurité des accès
+• Authentification à deux facteurs (2FA)
+• Expiration automatique de session après inactivité (durée configurable par l'admin)
+• Principe du moindre privilège appliqué à tous les comptes
+
+3.5.4 Journal d'audit
+• Traçabilité de toutes les actions importantes : connexions, acquittements, commandes robot, modifications de configuration
+• Accessible par l'Admin uniquement
+
+
+4. Exigences non fonctionnelles
+
+ExigenceSpécificationLatence alerteDélai maximal entre détection par le robot et affichage sur le tableau de bord : 2 secondesMise à jour positionFréquence de rafraîchissement de la position du robot sur la carte : 1 Hz minimumDémarrageTemps de démarrage du système complet inférieur à 60 secondesDisponibilitéOpérationnel 24h/24, 7j/7Navigateurs supportésChrome et Firefox (versions récentes)MaintenabilitéCode versionné (Git), documenté, avec logs système détaillés
+
+5. Périmètre MVP - Inclus et exclus
+
+5.1 Fonctionnalités incluses dans le MVP
+BlocFonctionnalités retenuesSupervision temps réelCarte interactive, flux vidéo (bascule RGB/thermique), état capteurs, état robot, alertes activesGestion des alertes3 niveaux de criticité, notification visuelle + sonore, escalade à 5 min, historique avec filtresContrôle robotEnvoi vers point cible, pause, reprise, retour station (avec confirmation)ConfigurationSeuils d'alerte, zones, patrouilles (textuel), plages horaires, paramètres générauxUtilisateurs2 profils (Admin / Opérateur), gestion des comptes, 2FA, journal d'audit
+5.2 Fonctionnalités reportées en V2
+• Joystick virtuel de pilotage direct
+• Mode salle de contrôle (affichage grand écran dédié)
+• Mini-courbes historiques des capteurs
+• Snapshot automatique des caméras lors d'une alerte
+• Notifications externes (SMS, email)
+• Troisième profil Auditeur (lecture seule)
+• Configuration graphique des circuits de patrouille
+• Gestion multi-robots
+• Intégration de systèmes tiers (SIEM, contrôle d'accès physique)
+
+
+6. Plan de développement - 5 jours
+
+Le développement du MVP est organisé en 5 journées de travail intensif :
+
+JourContenuLivrableJour 1Mise en place de l'architecture : projet FastAPI, base de données PostgreSQL, authentification JWT + 2FA, gestion des utilisateurs et des profilsBackend auth fonctionnelJour 2Intégration WebSocket : réception des données robot (capteurs, position, alertes), stockage en base, logique de détection des seuils et génération d'alertesPipeline de données fonctionnelJour 3Frontend - partie 1 : tableau de bord supervision (carte, flux vidéo, état capteurs, état robot, alertes actives avec acquittement)Supervision temps réel opérationnelleJour 4Frontend - partie 2 : historique des alertes, commandes robot, interface de configuration admin (seuils, zones, patrouilles)Contrôle et configuration opérationnelsJour 5Intégration complète, tests end-to-end avec le simulateur robot, correction des anomalies, validation des scénarios clésMVP validé et livrable
+
+7. Scénarios de validation
+
+ScénarioActionRésultat attenduAlerte critiqueRobot détecte une intrusionAlerte rouge affichée en moins de 2 sec, signal sonore déclenchéEscaladeAlerte critique non acquittée pendant 5 minRappel sonore répété, marquage visuel renforcéAcquittementOpérateur acquitte une alerteAlerte retirée de la zone active, enregistrée dans l'historique avec identitéCommande robotOpérateur clique sur un point de la cartePopup de confirmation ? robot se dirige vers le point cibleBascule vidéoOpérateur bascule sur caméra thermiqueFlux thermique affiché en remplacement du flux RGBConfig seuilAdmin modifie le seuil de température à 25°CNouvelle valeur appliquée, alerte déclenchée si robot mesure > 25°CGestion utilisateurAdmin crée un compte opérateurCompte actif, connexion possible avec les droits opérateur uniquementSession expiréeInactivité dépassant le délai configuréDéconnexion automatique, redirection vers la page de connexion
+
+8. Glossaire
+
+TermeDéfinitionPGCPlateforme de Gestion et de Contrôle - système logiciel objet du présent documentMVPMinimum Viable Product - version minimale fonctionnelle livrable en une semaineFastAPIFramework Python moderne et performant pour la création d'API RESTWebSocketProtocole de communication bidirectionnelle temps réel sur réseauWSSWebSocket Secure - WebSocket chiffré via TLSJWTJSON Web Token - standard d'authentification sans état pour les API REST2FAAuthentification à deux facteurs - méthode nécessitant deux preuves d'identitéTLSTransport Layer Security - protocole de chiffrement des communications réseauASHRAEOrganisme définissant les normes thermiques pour datacenters (seuil référence : 27°C)VLANVirtual Local Area Network - segmentation logique du réseau
+
+9. Validation et approbation
+
+Ce document constitue la référence technique pour le développement du MVP de la Plateforme de Gestion et de Contrôle du robot agent de surveillance. Il est à lire en complément du CDC-RASDC-V1.0 dont il dépend.
+
+RôleNomDateSignatureResponsable projetAvril 2026Développeur principalAvril 2026
+CAHIER DES CHARGES - Plateforme de Gestion et de Contrôle du Robot		CDC-PGCR-MVP-V1.0
+
+Prototype Virtuel - Avril 2026		Page 1 / 2
+

@@ -1,0 +1,9 @@
+from fastapi import APIRouter
+from server.api.v1.endpoints import auth, robots, alerts, ws
+
+api_router = APIRouter()
+
+api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
+api_router.include_router(robots.router, prefix="/robots", tags=["robots"])
+api_router.include_router(alerts.router, prefix="/alerts", tags=["alerts"])
+api_router.include_router(ws.router, prefix="/realtime", tags=["wss"])
