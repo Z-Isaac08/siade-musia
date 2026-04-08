@@ -51,7 +51,14 @@ Ce guide détaille la configuration et l'installation manuelle de l'API / serveu
    alembic upgrade head
    ```
 
-7. **Démarrage de l'API (FastAPI)**
+7. **Génération des données de test (Seed)**
+   Pour initialiser la base avec des robots, des alertes de test et les comptes par défaut (Admin / Opérateur), lancez le script de *seeding* :
+   ```bash
+   python db/seed.py
+   ```
+   *(Identifiants crées : `admin` / `admin_pgc_2026` & `operator1` / `op_pgc_2026`)*
+
+8. **Démarrage de l'API (FastAPI)**
    Tout est prêt. Démarrez l'API locale en utilisant Uvicorn :
    ```bash
    uvicorn main:app --reload
