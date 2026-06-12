@@ -3,7 +3,7 @@ from typing import Optional
 from datetime import datetime
 
 class RobotBase(BaseModel):
-    id: str = Field(..., pattern="^MS-.*", description="Robot ID must start with MS-")
+    id: str = Field(..., pattern="^(MS|CIV)-.*", description="Robot ID must start with MS- or CIV-")
     name: str
     model: Optional[str] = None
     status: str = "idle"

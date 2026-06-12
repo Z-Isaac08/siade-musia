@@ -1,19 +1,19 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Design System: Industrial Cyber */
-  --color-brand-950: #020617; /* Slate 950 */
-  --color-brand-900: #0f172a; /* Slate 900 */
-  --color-surface-900: #18181b; /* Zinc 900 */
-  --color-surface-800: #27272a; /* Zinc 800 */
+  /* Design System: MUSIA Premium Museum */
+  --color-brand-950: #050a1a; /* Deep Navy 950 */
+  --color-brand-900: #0a192f; /* Deep Navy 900 */
+  --color-surface-900: #112240; /* Navy Blue */
+  --color-surface-800: #233554; /* Navy Accent */
 
-  --color-cyber-cyan: #22d3ee; /* Cyan 400 */
-  --color-cyber-amber: #f59e0b; /* Amber 500 */
-  --color-cyber-red: #ef4444; /* Red 500 */
+  --color-cyber-cyan: #d4af37; /* Metallic Gold */
+  --color-cyber-amber: #f9d71c; /* Bright Gold */
+  --color-cyber-red: #ff4d4d; /* Alarm Red */
 
   --font-display: 'Outfit', 'Inter', sans-serif;
 
-  --radius-cyber: 4px;
+  --radius-cyber: 2px; /* Sharper, more elegant */
 }
 
 @layer base {

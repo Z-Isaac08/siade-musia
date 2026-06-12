@@ -1,10 +1,10 @@
+import { motion } from 'framer-motion';
+import { Bot, KeyRound, Palmtree as Palette, User as UserIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { motion } from 'framer-motion';
-import { ShieldCheck, KeyRound, User as UserIcon, Terminal } from 'lucide-react';
-import { useAuth } from '../stores/useAuth';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
+import { useAuth } from '../stores/useAuth';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -28,7 +28,7 @@ export default function LoginPage() {
       {/* 🏙️ Left Panel: Cyber Visual (Industrial Datacenter Style) */}
       <div className="hidden lg:flex relative items-center justify-center bg-slate-900 overflow-hidden border-r border-white/5">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(34,211,238,0.05),transparent)] pointer-events-none" />
-        
+
         {/* Animated Tech Orbs/Grid background placeholder */}
         <div className="absolute inset-0 opacity-10 pointer-events-none">
           <svg width="100%" height="100%">
@@ -39,19 +39,31 @@ export default function LoginPage() {
           </svg>
         </div>
 
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="relative z-10 text-center space-y-6 max-w-md px-12"
         >
-          <div className="inline-flex p-4 rounded-full bg-cyber-cyan/10 ring-1 ring-cyber-cyan/20 cyber-glow text-cyber-cyan mb-6">
-            <ShieldCheck size={48} strokeWidth={1.5} />
+          <div className="flex justify-center mb-12">
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-linear-to-r from-cyber-cyan to-cyber-amber rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+              <div className="relative p-8 bg-brand-900 ring-1 ring-white/10 rounded-full leading-none flex items-center justify-center">
+                <Bot
+                  size={64}
+                  strokeWidth={1}
+                  className="text-cyber-cyan drop-shadow-[0_0_15px_rgba(212,175,55,0.5)]"
+                />
+              </div>
+              <div className="absolute -bottom-2 -right-2 p-3 bg-cyber-cyan rounded-full border-4 border-brand-900 shadow-xl">
+                <Palette size={16} className="text-brand-950" />
+              </div>
+            </div>
           </div>
           <h1 className="text-4xl font-display font-black tracking-tighter text-white uppercase italic">
-            PGC <span className="text-cyber-cyan">PLATFORM</span>
+            MUSIA <span className="text-cyber-cyan">GUIDE</span>
           </h1>
           <p className="text-slate-400 text-sm leading-relaxed tracking-wide font-display font-medium">
-            PLATEFORME DE GESTION ET DE CONTRÔLE CENTRALISÉE DES FLOTTES DE SURVEILLANCE AUTOMATISÉES.
+            PLATEFORME D'EXPÉRIENCE CULTURELLE ET DE MÉDIATION ROBOTISÉE AUGMENTÉE PAR L'IA.
           </p>
           <div className="pt-8 flex justify-center gap-8">
             <div className="text-center">
@@ -60,7 +72,7 @@ export default function LoginPage() {
             </div>
             <div className="w-px h-10 bg-white/10" />
             <div className="text-center">
-              <p className="text-white font-display font-black text-xl">256B</p>
+              <p className="text-white font-display font-black text-xl">NFT-SEC</p>
               <p className="text-[10px] text-slate-500 uppercase tracking-widest">Encryption</p>
             </div>
           </div>
@@ -69,18 +81,24 @@ export default function LoginPage() {
 
       {/* 🛠️ Right Panel: High-Tech Login Form */}
       <div className="flex items-center justify-center p-8 bg-brand-950">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           className="w-full max-w-sm space-y-8"
         >
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-cyber-cyan mb-1">
-              <Terminal size={14} />
-              <span className="text-[10px] font-display font-black uppercase tracking-[0.3em]">System Authentication</span>
+              <Bot size={14} />
+              <span className="text-[10px] font-display font-black uppercase tracking-[0.3em]">
+                Curator Authentication
+              </span>
             </div>
-            <h2 className="text-2xl font-display font-black text-white uppercase tracking-tight">Accès Sécurisé</h2>
-            <p className="text-slate-500 text-xs tracking-wide">Veuillez entrer vos identifiants d'opérateur SIADE.</p>
+            <h2 className="text-2xl font-display font-black text-white uppercase tracking-tight">
+              Accès Conservateur
+            </h2>
+            <p className="text-slate-500 text-xs tracking-wide">
+              Veuillez entrer vos identifiants d'accès au portail MUSIA.
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -90,7 +108,7 @@ export default function LoginPage() {
                 placeholder="Nom d'utilisateur"
                 icon={<UserIcon size={18} />}
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={e => setUsername(e.target.value)}
                 required
               />
               <Input
@@ -99,23 +117,21 @@ export default function LoginPage() {
                 placeholder="••••••••"
                 icon={<KeyRound size={18} />}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={e => setPassword(e.target.value)}
                 required
                 error={error || undefined}
               />
             </div>
 
-            <Button 
-              type="submit" 
-              className="w-full h-12" 
-              isLoading={isLoading}
-            >
+            <Button type="submit" className="w-full h-12" isLoading={isLoading}>
               Initialiser la Session
             </Button>
           </form>
 
           <div className="pt-8 text-center">
-            <p className="text-[9px] text-slate-600 uppercase tracking-[0.4em] font-display">SIADE ROBOTICS © 2026</p>
+            <p className="text-[9px] text-slate-600 uppercase tracking-[0.4em] font-display">
+              MUSIA CULTURAL TECH © 2026
+            </p>
           </div>
         </motion.div>
       </div>

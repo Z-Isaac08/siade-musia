@@ -33,6 +33,7 @@ class Robot(Base):
     # Relationships
     telemetry = relationship("Telemetry", back_populates="robot")
     alerts = relationship("Alert", back_populates="robot")
+    interactions = relationship("Interaction", back_populates="robot")
 
 class Telemetry(Base):
     __tablename__ = "telemetry"
@@ -69,6 +70,69 @@ class Alert(Base):
     is_resolved = Column(Boolean, default=False)
 
     robot = relationship("Robot", back_populates="alerts")
+
+class Artwork(Base):
+    __tablename__ = "artworks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, index=True, nullable=False)
+    artist = Column(String, index=True)
+    description = Column(String)
+    rfid_tag = Column(String, unique=True, index=True)
+    
+    # Coordinates on the blueprint
+    pos_x = Column(Float)
+    pos_y = Column(Float)
+
+    # Relationships
+    narrations = relationship("Narration", back_populates="artwork", cascade="all, delete-orphan")
+    tours = relationship("TourArtwork", back_populates="artwork")
+
+class Narration(Base):
+    __tablename__ = "narrations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    artwork_id = Column(Integer, ForeignKey("artworks.id"), nullable=False)
+    version = Column(String, default="STANDARD")  # STANDARD, KIDS, EXPERT, FAST
+    audio_url = Column(String)
+    text_content = Column(String)
+
+    artwork = relationship("Artwork", back_populates="narrations")
+
+class Tour(Base):
+    __tablename__ = "tours"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, unique=True, index=True, nullable=False)
+    description = Column(String)
+    estimated_duration = Column(Integer)  # in minutes
+
+    # Relationships
+    artworks = relationship("TourArtwork", back_populates="tour", cascade="all, delete-orphan")
+
+class TourArtwork(Base):
+    __tablename__ = "tour_artworks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    tour_id = Column(Integer, ForeignKey("tours.id"), nullable=False)
+    artwork_id = Column(Integer, ForeignKey("artworks.id"), nullable=False)
+    order = Column(Integer, nullable=False)
+
+    tour = relationship("Tour", back_populates="artworks")
+    artwork = relationship("Artwork", back_populates="tours")
+
+class Interaction(Base):
+    __tablename__ = "interactions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    robot_id = Column(String, ForeignKey("robots.id"), nullable=False)
+    artwork_id = Column(Integer, ForeignKey("artworks.id"), nullable=True)
+    visitor_question = Column(String)
+    ai_response = Column(String)
+    timestamp = Column(DateTime(timezone=True), server_default=func.now())
+
+    robot = relationship("Robot", back_populates="interactions")
+    artwork = relationship("Artwork")
 
 class AuditLog(Base):
     __tablename__ = "audit_logs"

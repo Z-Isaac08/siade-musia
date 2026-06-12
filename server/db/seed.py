@@ -2,109 +2,129 @@ import sys
 import os
 
 # 🛠️ Path Hack: Ensure the 'server' package is discoverable
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta, timezone
 
 from server.db.database import SessionLocal, Base, engine
-from server.models.models import User, Robot, Telemetry, Alert, AuditLog, RefreshToken
+from server.models.models import (
+    User, Robot, Telemetry, Alert, AuditLog, RefreshToken,
+    Artwork, Narration, Tour, TourArtwork, Interaction
+)
 from server.core.security import get_password_hash
 
 def seed_db():
     db: Session = SessionLocal()
-    print("🧹 Cleaning database tables...")
-    
+    print("Cleaning database tables...")
+
     # 1. Truncate all tables in order of dependency
     try:
         db.query(RefreshToken).delete()
         db.query(AuditLog).delete()
         db.query(Alert).delete()
+        db.query(Interaction).delete()
         db.query(Telemetry).delete()
+        db.query(TourArtwork).delete()
+        db.query(Tour).delete()
+        db.query(Narration).delete()
+        db.query(Artwork).delete()
         db.query(Robot).delete()
         db.query(User).delete()
         db.commit()
+        print("Database cleaned successfully.")
     except Exception as e:
         print(f"Error cleaning DB: {e}")
         db.rollback()
         return
 
-    print("🚀 Seeding initial PGC data...")
+    print("Seeding initial MUSIA data...")
 
     # 2. Create Administrative Accounts
     admin = User(
         username="admin",
-        email="admin@pgc.com",
-        full_name="PGC Administrator",
-        hashed_password=get_password_hash("admin_pgc_2026"),
+        email="curateur@musia.ci",
+        full_name="Conservateur Musia CIV",
+        hashed_password=get_password_hash("admin_musia_civ"),
         role="admin"
     )
-    operator = User(
-        username="operator1",
-        email="op1@pgc.com",
-        full_name="Standard Operator",
-        hashed_password=get_password_hash("op_pgc_2026"),
-        role="operator"
-    )
-    db.add_all([admin, operator])
+    db.add(admin)
     db.commit()
     db.refresh(admin)
 
-    # 3. Create Robot Fleet (Indoor X/Y coordinates)
-    robots = [
-        Robot(id="MS-ALPHA", name="Scout Alpha", model="Scout-V1", status="active", battery_level=85.0),
-        Robot(id="MS-BRAVO", name="Guard Bravo", model="Guard-V2", status="active", battery_level=92.0),
-        Robot(id="MS-CHARLIE", name="Repair Charlie", model="Repair-X", status="maintenance", battery_level=12.0),
-        Robot(id="MS-DELTA", name="Protector Delta", model="Guard-V2", status="active", battery_level=78.0),
-        Robot(id="MS-ECHO", name="Seeker Echo", model="Scout-V1", status="active", battery_level=65.0)
+    # 3. Create Robot Guides
+    guides = [
+        Robot(id="CIV-01", name="Guide Ebrie", model="Guide-V1", status="active", battery_level=98.0),
+        Robot(id="CIV-02", name="Guide Baoule", model="Guide-V1", status="active", battery_level=85.0),
+        Robot(id="CIV-03", name="Guide Senoufo", model="Guide-V2", status="charging", battery_level=15.0),
     ]
-    db.add_all(robots)
+    db.add_all(guides)
     db.commit()
 
-    # 4. Create Initial Telemetry (Position mapping 0-10 units)
-    telemetry_data = [
-        Telemetry(robot_id="MS-ALPHA", pos_x=2.0, pos_y=3.0, pos_z=0, battery_level=85, cpu_usage=12),
-        Telemetry(robot_id="MS-BRAVO", pos_x=8.0, pos_y=2.5, pos_z=0, battery_level=92, cpu_usage=15),
-        Telemetry(robot_id="MS-CHARLIE", pos_x=5.0, pos_y=9.0, pos_z=0, battery_level=12, cpu_usage=80),
-        Telemetry(robot_id="MS-DELTA", pos_x=4.0, pos_y=1.5, pos_z=0, battery_level=78, cpu_usage=20),
-        Telemetry(robot_id="MS-ECHO", pos_x=1.5, pos_y=7.5, pos_z=0, battery_level=65, cpu_usage=18)
-    ]
-    db.add_all(telemetry_data)
+    # 4. Create Ivorian Artworks & Narrations
+    zaouli = Artwork(
+        title="Masque Zaouli",
+        artist="Peuple Guro",
+        description="Masque de danse traditionnelle du peuple Guro, celebre pour sa finesse et ses couleurs.",
+        rfid_tag="TAG_ZAOULI",
+        pos_x=2.5, pos_y=3.0
+    )
+    akwaba = Artwork(
+        title="Statue Akwaba",
+        artist="Artisanat Akan",
+        description="Symbole de l'hospitalite ivoirienne, representant l'accueil chaleureux.",
+        rfid_tag="TAG_AKWABA",
+        pos_x=8.0, pos_y=2.5
+    )
+    kita = Artwork(
+        title="Pagne Kita (Kenté)",
+        artist="Tisserands de Toumodi",
+        description="Tissu royal porte lors des grandes ceremonies en Cote d'Ivoire.",
+        rfid_tag="TAG_KITA",
+        pos_x=5.0, pos_y=7.0
+    )
+    db.add_all([zaouli, akwaba, kita])
+    db.commit()
+    db.refresh(zaouli)
+    db.refresh(akwaba)
 
-    # 5. Create Alerts (All severity levels)
-    # SIADE-V1: Using 'level' field as per user preference
-    # 5. Create Alerts (Categorized: HEALTH vs SECURITY)
-    alerts = [
-        # 🚨 [SECURITY] Critical Site Incidents
-        Alert(robot_id="MS-DELTA", level="CRITICAL", category="SECURITY", message="Personnel non autorisé détecté - Secteur A1", source="Intrusion-Lidar", is_resolved=False),
-        Alert(robot_id="MS-ALPHA", level="ERROR", category="SECURITY", message="Tentative de sabotage détectée sur le Rack A3", source="Tamper-Sensor", is_resolved=False),
-        Alert(robot_id="MS-BRAVO", level="CRITICAL", category="SECURITY", message="Dépassement de seuil thermique du cœur de calcul B4", source="Env-Monitor", is_resolved=False),
-        
-        # 🤖 [HEALTH] Unit Maintenance
-        Alert(robot_id="MS-CHARLIE", level="CRITICAL", category="HEALTH", message="Perte totale du contrôle de la roue motrice gauche", source="Motor-X", is_resolved=False),
-        Alert(robot_id="MS-ALPHA", level="WARNING", category="HEALTH", message="Bruit anormal détecté dans le module ventilateur", source="Fan-Unit", is_resolved=False),
-        Alert(robot_id="MS-ECHO", level="ERROR", category="HEALTH", message="Calibration Lidar instable - Reboot nécessaire", source="Navigation", is_resolved=False),
-        
-        # ℹ️ Resolved / Info
-        Alert(robot_id="MS-BRAVO", level="INFO", category="HEALTH", message="Test de décharge de batterie (1h) terminé avec succès", source="Power", is_resolved=True),
-        Alert(robot_id="MS-ALPHA", level="INFO", category="SECURITY", message="Fermeture du hublot d'inspection confirmée", source="Safe-Guard", is_resolved=True)
+    narrations = [
+        Narration(artwork_id=zaouli.id, version="STANDARD", text_content="Le Zaouli est a la fois un masque et une danse profane des populations Guro."),
+        Narration(artwork_id=akwaba.id, version="STANDARD", text_content="Akwaba signifie Bienvenue en langue Akan, symbole fort de notre nation."),
     ]
-    db.add_all(alerts)
+    db.add_all(narrations)
 
-    # 6. Audit Logs
+    # 5. Create Ivorian Tours
+    tour_masques = Tour(name="La Route des Masques", description="Un voyage a travers les rites et traditions des peuples de Cote d'Ivoire.", estimated_duration=60)
+    db.add(tour_masques)
+    db.commit()
+    db.refresh(tour_masques)
+
+    db.add(TourArtwork(tour_id=tour_masques.id, artwork_id=zaouli.id, order=1))
+
+    # 6. Sample Interactions
+    interactions = [
+        Interaction(robot_id="CIV-01", artwork_id=zaouli.id, visitor_question="D'ou vient le Zaouli ?", ai_response="Le Zaouli est originaire du peuple Guro, dans le centre de la Cote d'Ivoire."),
+        Interaction(robot_id="CIV-02", visitor_question="Quelle est la capitale ?", ai_response="La capitale politique est Yamoussoukro, et la capitale economique est Abidjan.")
+    ]
+    db.add_all(interactions)
+
+    # 7. Audit Logs
     audit = AuditLog(
         user_id=admin.id,
         action="system_seed",
-        description="Database manually seeded with initial dev data",
+        description="Database seeded with Ivorian (CIV) cultural data",
         target_id="SYSTEM"
     )
     db.add(audit)
 
     db.commit()
-    print("✅ Seeding complete! Credentials:")
-    print("   - Admin: admin / admin_pgc_2026")
-    print("   - Operator: operator1 / op_pgc_2026")
+    print("Seeding CIV complete! Credentials:")
+    print("   - Admin: admin / admin_musia_civ")
     db.close()
+
+if __name__ == "__main__":
+    seed_db()
 
 if __name__ == "__main__":
     seed_db()

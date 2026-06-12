@@ -1,12 +1,15 @@
 import {
   Activity,
-  Bell,
+  History,
   Bot,
   LayoutDashboard,
   LogOut,
   Settings,
   ShieldCheck,
   Zap,
+  Palmtree as Palette,
+  MessageSquareQuote,
+  LibraryBig,
 } from 'lucide-react';
 import { Link, Outlet, useNavigate, useLocation } from 'react-router';
 import { useAuth } from '../stores/useAuth';
@@ -31,28 +34,34 @@ export default function DashboardLayout() {
               <Zap className="text-cyber-cyan" size={20} />
             </div>
             <h1 className="font-display font-black text-xl tracking-tight uppercase">
-              SIADE <span className="text-cyber-cyan font-light italic">PGC</span>
+              MUSIA <span className="text-cyber-cyan font-light italic">Guide</span>
             </h1>
           </div>
 
           <nav className="space-y-1">
             <NavItem 
-              icon={LayoutDashboard} 
-              label="Tableau de Bord" 
+              icon={Bot} 
+              label="Flotte de Guides" 
               to="/" 
               active={location.pathname === '/'} 
             />
             <NavItem 
-              icon={Bot} 
-              label="État de la Flotte" 
-              to="/fleet" 
-              active={location.pathname === '/fleet'} 
+              icon={LibraryBig} 
+              label="Œuvres" 
+              to="/inventory" 
+              active={location.pathname === '/inventory'} 
             />
             <NavItem 
-              icon={Bell} 
-              label="Historique Alertes" 
-              to="/alerts" 
-              active={location.pathname === '/alerts'} 
+              icon={Palette} 
+              label="Parcours" 
+              to="/tours" 
+              active={location.pathname === '/tours'} 
+            />
+            <NavItem 
+              icon={History} 
+              label="Interactions" 
+              to="/analytics" 
+              active={location.pathname === '/analytics'} 
             />
             <NavItem 
               icon={Settings} 
@@ -109,7 +118,7 @@ export default function DashboardLayout() {
             <div className="flex items-center gap-2 text-cyber-cyan">
               <ShieldCheck size={16} />
               <span className="text-[10px] font-display font-black uppercase tracking-widest">
-                Protocole de Sécurité PGC 8.2
+                Musée Connecté MUSIA 1.0
               </span>
             </div>
           </div>

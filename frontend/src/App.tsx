@@ -1,15 +1,17 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router';
-import { Zap, ShieldAlert } from 'lucide-react';
+import { Zap, MessageSquareQuote, Palmtree as Palette, Map as MapIcon } from 'lucide-react';
 import { AuthGuard } from './components/Auth/AuthGuard';
 import DashboardLayout from './layouts/DashboardLayout';
 import LoginPage from './pages/LoginPage';
 import Blueprint2D from './components/Map/Blueprint2D';
-import AlertFeed from './components/Alerts/AlertFeed';
+import InteractionFeed from './components/Interactions/InteractionFeed';
 import FleetPage from './pages/FleetPage';
-import AlertsPage from './pages/AlertsPage';
+import ArtworksPage from './pages/ArtworksPage';
+import ToursPage from './pages/ToursPage';
 import { useRobots } from './stores/useRobots';
-import { useAlerts } from './stores/useAlerts';
+import { useInteractions } from './stores/useInteractions';
+import { useArtworks } from './stores/useArtworks';
 import { cn } from './components/ui/Button';
 
 import { useWebSocket } from './hooks/useWebSocket';
@@ -20,8 +22,9 @@ import { useWebSocket } from './hooks/useWebSocket';
  * et la santé de la flotte en temps réel (Robots + Alertes).
  */
 function DashboardOverview() {
-  const { robots, fetchRobots, isLoading, selectRobot, selectedRobot } = useRobots();
-  const { fetchAlerts } = useAlerts();
+  const { robots, fetchRobots, isLoading: robotsLoading, selectRobot, selectedRobot } = useRobots();
+  const { fetchInteractions } = useInteractions();
+  const { artworks, fetchArtworks, isLoading: artworksLoading } = useArtworks();
   
   // 🛰️ Real-time Hub Activation
   useWebSocket();
@@ -29,8 +32,9 @@ function DashboardOverview() {
   useEffect(() => {
     // 🛰️ Synchronisation Initiale (One-time fetch)
     fetchRobots();
-    fetchAlerts();
-  }, [fetchRobots, fetchAlerts]);
+    fetchInteractions();
+    fetchArtworks();
+  }, [fetchRobots, fetchInteractions, fetchArtworks]);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-700 h-full flex flex-col">
@@ -38,10 +42,10 @@ function DashboardOverview() {
       <div className="flex items-center justify-between shrink-0">
         <div className="space-y-1">
           <h2 className="text-3xl font-display font-black text-white uppercase tracking-tighter italic">
-            CENTRE DE <span className="text-cyber-cyan">SURVEILLANCE</span>
+            CONSOLE DE <span className="text-cyber-cyan">MÉDIATION</span>
           </h2>
           <p className="text-[10px] text-slate-500 uppercase tracking-widest font-display font-bold">
-            Protocol SIADE-V1 // Couche sécurisée active
+            Protocol MUSIA-V1 // Assistant Culturel Actif
           </p>
         </div>
         <div className="text-right glass px-4 py-2 rounded-cyber">
@@ -49,7 +53,7 @@ function DashboardOverview() {
             Localisation
           </p>
           <p className="text-xs text-cyber-cyan font-display font-black uppercase tracking-widest">
-            Alpha-Sector-01 / Datacenter
+            Musée des Civilisations / Plateau
           </p>
         </div>
       </div>
@@ -60,11 +64,11 @@ function DashboardOverview() {
           <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-cyber-cyan animate-pulse shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
             <span className="text-[10px] font-display font-black text-white uppercase tracking-widest">
-              Suivi de l'étage en direct
+              Plan des Galeries en direct
             </span>
           </div>
 
-          {isLoading && robots.length === 0 ? (
+          {robotsLoading && robots.length === 0 ? (
             <div className="h-full flex items-center justify-center bg-brand-900/40">
               <div className="text-center space-y-4">
                 <div className="w-12 h-12 border-4 border-cyber-cyan/20 border-t-cyber-cyan rounded-full animate-spin mx-auto" />
@@ -74,7 +78,7 @@ function DashboardOverview() {
               </div>
             </div>
           ) : (
-            <Blueprint2D robots={robots} onRobotClick={r => selectRobot(r)} />
+            <Blueprint2D robots={robots} artworks={artworks} onRobotClick={r => selectRobot(r)} />
           )}
         </div>
 
@@ -84,7 +88,7 @@ function DashboardOverview() {
           <div className="glass p-6 rounded-cyber space-y-6 shrink-0 transition-all duration-300">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-display font-black text-cyan-400 uppercase tracking-[0.2em]">
-                Unité Trackée
+                Guide Assigné
               </h3>
               {selectedRobot && (
                 <div className="px-2 py-0.5 bg-cyan-400/10 border border-cyan-400/20 rounded text-[9px] text-cyan-400 font-bold uppercase transition-all">
@@ -143,17 +147,17 @@ function DashboardOverview() {
           </div>
 
           {/* 🚨 Alert Feed Panel */}
-          <div className="flex-1 glass p-6 rounded-cyber border border-amber-500/10 flex flex-col min-h-0 overflow-hidden group">
+          <div className="flex-1 glass p-6 rounded-cyber border border-cyber-cyan/10 flex flex-col min-h-0 overflow-hidden group">
             <div className="flex items-center justify-between mb-4 shrink-0">
               <div className="flex items-center gap-2">
-                <ShieldAlert size={14} className="text-amber-500" />
-                <h3 className="text-xs font-display font-black text-amber-500 uppercase tracking-widest">
-                  Flux Incidents
+                <MessageSquareQuote size={14} className="text-cyber-cyan" />
+                <h3 className="text-xs font-display font-black text-cyber-cyan uppercase tracking-widest">
+                  Interactions Visiteurs
                 </h3>
               </div>
             </div>
             <div className="flex-1 overflow-hidden">
-               <AlertFeed />
+               <InteractionFeed />
             </div>
           </div>
         </div>
@@ -171,9 +175,10 @@ export default function App() {
         {/* 🔐 Territoire Admin & Opérateur */}
         <Route element={<AuthGuard><DashboardLayout /></AuthGuard>}>
           <Route index element={<DashboardOverview />} />
-          <Route path="/fleet" element={<FleetPage />} />
-          <Route path="/alerts" element={<AlertsPage />} />
-          <Route path="/settings" element={<div className="text-white p-8">Paramètres Système...</div>} />
+          <Route path="/inventory" element={<ArtworksPage />} />
+          <Route path="/tours" element={<ToursPage />} />
+          <Route path="/analytics" element={<div className="text-white p-8">Statistiques de Visite...</div>} />
+          <Route path="/settings" element={<div className="text-white p-8">Paramètres MUSIA...</div>} />
         </Route>
       </Routes>
     </BrowserRouter>
