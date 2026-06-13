@@ -1,20 +1,19 @@
 import { motion } from 'framer-motion';
-import { Palmtree as Palette, Plus, Search, Trash2, Clock, MapPin } from 'lucide-react';
+import { Palmtree as Palette, Plus, Trash2, MapPin } from 'lucide-react';
 import { useEffect } from 'react';
 import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import { useTours } from '../stores/useTours';
+import { useTrajectories } from '../stores/useTrajectories';
 
 export default function ToursPage() {
-  const { tours, fetchTours, isLoading, deleteTour } = useTours();
+  const { trajectories, fetchTrajectories, isLoading, deleteTrajectory } = useTrajectories();
 
   useEffect(() => {
-    fetchTours();
-  }, [fetchTours]);
+    fetchTrajectories();
+  }, [fetchTrajectories]);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-700">
-      {/* 🚀 Header Section */}
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="space-y-1">
           <h2 className="text-3xl font-display font-black text-white uppercase tracking-tighter italic">
@@ -24,19 +23,17 @@ export default function ToursPage() {
             Expériences MUSIA // Curated Tours
           </p>
         </div>
-        <div className="flex gap-4">
-          <Button variant="primary" size="sm">
-            <Plus size={14} className="mr-2" />
-            Nouveau Parcours
-          </Button>
-        </div>
+        <Button variant="primary" size="sm">
+          <Plus size={14} className="mr-2" />
+          Nouveau Parcours
+        </Button>
       </div>
 
-      {/* 🧾 Tours Grid */}
+      {/* Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {tours.map(tour => (
+        {trajectories.map(traj => (
           <motion.div
-            key={tour.id}
+            key={traj.id}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="glass rounded-cyber overflow-hidden border border-white/5 flex flex-col group hover:border-cyber-cyan/30 transition-all"
@@ -47,37 +44,29 @@ export default function ToursPage() {
                   <Palette size={20} />
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest">
-                    Durée Estimée
-                  </p>
-                  <p className="text-sm font-display font-black text-cyber-cyan">
-                    {tour.estimated_duration} MIN
-                  </p>
+                  <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Durée Estimée</p>
+                  <p className="text-sm font-display font-black text-cyber-cyan">{traj.estimatedDuration} MIN</p>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-lg font-display font-black text-white uppercase tracking-tight">
-                  {tour.name}
-                </h3>
-                <p className="text-xs text-slate-400 line-clamp-2 mt-1 leading-relaxed">
-                  {tour.description}
-                </p>
+                <h3 className="text-lg font-display font-black text-white uppercase tracking-tight">{traj.name}</h3>
+                <p className="text-xs text-slate-400 line-clamp-2 mt-1 leading-relaxed">{traj.description}</p>
               </div>
 
               <div className="space-y-2 pt-2">
                 <p className="text-[9px] uppercase font-black text-slate-500 tracking-widest flex items-center gap-1">
-                  <MapPin size={10} /> Étapes du parcours ({tour.artworks.length})
+                  <MapPin size={10} /> Étapes du parcours ({traj.steps.length})
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {tour.artworks.slice(0, 3).map((ta, idx) => (
-                    <span key={ta.id} className="px-2 py-1 bg-white/5 rounded text-[9px] text-white/70 uppercase font-bold border border-white/5">
-                      {idx + 1}. {ta.artwork.title}
+                  {traj.steps.slice(0, 3).map((step, idx) => (
+                    <span key={step.id} className="px-2 py-1 bg-white/5 rounded text-[9px] text-white/70 uppercase font-bold border border-white/5">
+                      {idx + 1}. {step.artwork?.title ?? '—'}
                     </span>
                   ))}
-                  {tour.artworks.length > 3 && (
+                  {traj.steps.length > 3 && (
                     <span className="px-2 py-1 bg-white/5 rounded text-[9px] text-slate-500 uppercase font-bold">
-                      +{tour.artworks.length - 3} PLUS
+                      +{traj.steps.length - 3} PLUS
                     </span>
                   )}
                 </div>
@@ -88,8 +77,8 @@ export default function ToursPage() {
               <Button variant="outline" size="sm" className="h-8 text-[10px]">
                 Éditer le parcours
               </Button>
-              <button 
-                onClick={() => deleteTour(tour.id)}
+              <button
+                onClick={() => deleteTrajectory(traj.id)}
                 className="p-2 text-slate-600 hover:text-cyber-red transition-colors"
               >
                 <Trash2 size={14} />
@@ -98,7 +87,7 @@ export default function ToursPage() {
           </motion.div>
         ))}
 
-        {tours.length === 0 && (
+        {trajectories.length === 0 && !isLoading && (
           <div className="col-span-full py-20 flex flex-col items-center justify-center border border-dashed border-white/10 rounded-cyber opacity-30">
             <Palette size={48} className="text-slate-600 mb-4" />
             <p className="text-xs uppercase font-black tracking-widest">Aucun parcours créé</p>

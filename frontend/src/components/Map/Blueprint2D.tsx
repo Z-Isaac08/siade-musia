@@ -1,25 +1,25 @@
 import { motion } from 'framer-motion';
 import type { Artwork } from '../../stores/useArtworks';
-import type { Robot } from '../../stores/useRobots';
+import type { RobotState } from '../../stores/useRobot';
 
 interface Blueprint2DProps {
-  robots: Robot[];
+  robots: RobotState[];
   artworks: Artwork[];
-  onRobotClick?: (robot: Robot) => void;
+  onRobotClick?: (robot: RobotState) => void;
   onArtworkClick?: (artwork: Artwork) => void;
 }
 
 // Patrol waypoints for each sector (SVG coordinates)
 const PATROL_PATHS: Record<string, { x: number; y: number }[]> = {
   // Sector A (North): rect starts at translate(40,40), size 320x60
-  'CIV-01': [
+  musia_001: [
     { x: 60, y: 55 },
     { x: 340, y: 55 },
     { x: 340, y: 90 },
     { x: 60, y: 90 },
   ],
   // Sector B (South): rect starts at translate(40,200), size 320x60
-  'CIV-02': [
+  musia_002: [
     { x: 60, y: 215 },
     { x: 340, y: 215 },
     { x: 340, y: 250 },
@@ -29,13 +29,7 @@ const PATROL_PATHS: Record<string, { x: number; y: number }[]> = {
 
 const STEP_DURATION = 3; // seconds per leg
 
-function PatrollingRobot({
-  robot,
-  onClick,
-}: {
-  robot: Robot;
-  onClick?: () => void;
-}) {
+function PatrollingRobot({ robot, onClick }: { robot: RobotState; onClick?: () => void }) {
   const waypoints = PATROL_PATHS[robot.id];
 
   if (!waypoints) return null;
@@ -47,9 +41,7 @@ function PatrollingRobot({
   const totalLegs = xs.length - 1;
   const totalDuration = STEP_DURATION * totalLegs;
 
-  const color =
-    robot.status === 'active'   ? '#22d3ee' :
-    robot.status === 'charging' ? '#facc15' : '#94a3b8';
+  const color = robot.battery > 50 ? '#22d3ee' : robot.battery > 20 ? '#facc15' : '#ef4444';
 
   return (
     <motion.g
@@ -82,12 +74,25 @@ function PatrollingRobot({
 
       {/* Label badge */}
       <g transform="translate(9, -10)">
-        <rect width="44" height="13" rx="3" fill="#020617"
-              stroke={color} strokeWidth="0.8" opacity="0.9" />
+        <rect
+          width="44"
+          height="13"
+          rx="3"
+          fill="#020617"
+          stroke={color}
+          strokeWidth="0.8"
+          opacity="0.9"
+        />
         <text
-          x="5" y="9"
-          style={{ fontSize: '6px', fill: color, fontWeight: 'bold',
-                   textTransform: 'uppercase', letterSpacing: '0.05em' }}
+          x="5"
+          y="9"
+          style={{
+            fontSize: '6px',
+            fill: color,
+            fontWeight: 'bold',
+            textTransform: 'uppercase',
+            letterSpacing: '0.05em',
+          }}
         >
           {robot.id}
         </text>
@@ -248,8 +253,8 @@ export default function Blueprint2D({
 
         {/* ── Artwork Dots ── */}
         {artworks.map(artwork => {
-          const svgX = (artwork.pos_x ?? 0) * 40;
-          const svgY = (artwork.pos_y ?? 0) * 30;
+          const svgX = (artwork.positionX ?? 0) * 40;
+          const svgY = (artwork.positionY ?? 0) * 30;
 
           const isMaskOrStatue =
             artwork.title.toLowerCase().includes('masque') ||
@@ -319,7 +324,7 @@ export default function Blueprint2D({
           </span>
         </div>
         <div className="flex items-center gap-2 pt-1 border-t border-white/10">
-          <div className="w-5 h-[1px] bg-cyan-400/40 border-t border-dashed border-cyan-400/40" />
+          <div className="w-5 h-px bg-cyan-400/40 border-t border-dashed border-cyan-400/40" />
           <span className="text-[8px] text-slate-500 uppercase font-black tracking-widest">
             Chemin de Patrouille
           </span>

@@ -1,17 +1,15 @@
 import {
   Activity,
-  History,
   Bot,
-  LayoutDashboard,
+  LibraryBig,
   LogOut,
+  Map,
+  Palmtree as Palette,
   Settings,
   ShieldCheck,
   Zap,
-  Palmtree as Palette,
-  MessageSquareQuote,
-  LibraryBig,
 } from 'lucide-react';
-import { Link, Outlet, useNavigate, useLocation } from 'react-router';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../stores/useAuth';
 
 export default function DashboardLayout() {
@@ -39,35 +37,41 @@ export default function DashboardLayout() {
           </div>
 
           <nav className="space-y-1">
-            <NavItem 
-              icon={Bot} 
-              label="Flotte de Guides" 
-              to="/" 
-              active={location.pathname === '/'} 
+            <NavItem
+              icon={Bot}
+              label="Flotte de Guides"
+              to="/"
+              active={location.pathname === '/'}
             />
-            <NavItem 
-              icon={LibraryBig} 
-              label="Œuvres" 
-              to="/inventory" 
-              active={location.pathname === '/inventory'} 
+            <NavItem
+              icon={LibraryBig}
+              label="Œuvres"
+              to="/inventory"
+              active={location.pathname === '/inventory'}
             />
-            <NavItem 
-              icon={Palette} 
-              label="Parcours" 
-              to="/tours" 
-              active={location.pathname === '/tours'} 
+            <NavItem
+              icon={Palette}
+              label="Parcours"
+              to="/tours"
+              active={location.pathname === '/tours'}
             />
-            <NavItem 
-              icon={History} 
-              label="Interactions" 
-              to="/analytics" 
-              active={location.pathname === '/analytics'} 
+            <NavItem
+              icon={Zap}
+              label="Téléopération"
+              to="/robot"
+              active={location.pathname === '/robot'}
             />
-            <NavItem 
-              icon={Settings} 
-              label="Configuration" 
-              to="/settings" 
-              active={location.pathname === '/settings'} 
+            <NavItem
+              icon={Map}
+              label="Cartographie SLAM"
+              to="/robot/slam"
+              active={location.pathname === '/robot/slam'}
+            />
+            <NavItem
+              icon={Settings}
+              label="Configuration"
+              to="/settings"
+              active={location.pathname === '/settings'}
             />
           </nav>
         </div>
@@ -75,11 +79,11 @@ export default function DashboardLayout() {
         <div className="mt-auto p-4 border-t border-white/5 bg-black/20">
           <div className="flex items-center gap-3 px-2 mb-4">
             <div className="w-8 h-8 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-xs font-bold text-cyber-cyan">
-              {user?.username?.substring(0, 2).toUpperCase()}
+              {user?.name?.substring(0, 2).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-display font-bold text-white truncate uppercase">
-                {user?.username}
+                {user?.name}
               </p>
               <p className="text-[9px] text-slate-500 uppercase tracking-widest">{user?.role}</p>
             </div>

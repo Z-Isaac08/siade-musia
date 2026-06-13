@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Artwork {
+  id          String           @id @default(cuid())
+  title       String
+  artist      String?
+  year        String?
+  collection  String?
+  room        String?
+  positionX   Float?
+  positionY   Float?
+  description String?
+  imageUrl    String?
+  audioUrl    String?
+  steps       TrajectoryStep[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model Trajectory {
+  id                String           @id @default(cuid())
+  name              String
+  description       String?
+  estimatedDuration Int              @default(0)
+  steps             TrajectoryStep[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+}
+
+model TrajectoryStep {
+  id           String     @id @default(cuid())
+  trajectoryId String
+  trajectory   Trajectory @relation(fields: [trajectoryId], references: [id], onDelete: Cascade)
+  artworkId    String
+  artwork      Artwork    @relation(fields: [artworkId], references: [id], onDelete: Cascade)
+  stepOrder    Int
+  stopDuration Int
+}

@@ -7,7 +7,7 @@ import { Input } from '../components/ui/Input';
 import { useAuth } from '../stores/useAuth';
 
 export default function LoginPage() {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { login, isLoading, error } = useAuth();
   const navigate = useNavigate();
@@ -15,8 +15,7 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await login(username, password);
-      // 🚀 Redirect to dashboard on success
+      await login(email, password);
       navigate('/');
     } catch (err) {
       console.error('Login failed:', err);
@@ -104,11 +103,12 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-4">
               <Input
-                label="Identifiant"
-                placeholder="Nom d'utilisateur"
+                label="Email"
+                type="email"
+                placeholder="admin@musia.local"
                 icon={<UserIcon size={18} />}
-                value={username}
-                onChange={e => setUsername(e.target.value)}
+                value={email}
+                onChange={e => setEmail(e.target.value)}
                 required
               />
               <Input

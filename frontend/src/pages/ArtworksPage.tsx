@@ -54,13 +54,13 @@ export default function ArtworksPage() {
                   Titre / Artiste
                 </th>
                 <th className="p-4 text-[9px] uppercase font-black text-slate-500 tracking-widest">
-                  Tag RFID
+                  Salle
                 </th>
                 <th className="p-4 text-[9px] uppercase font-black text-slate-500 tracking-widest">
                   Position
                 </th>
                 <th className="p-4 text-[9px] uppercase font-black text-slate-500 tracking-widest">
-                  Narrations
+                  Année
                 </th>
                 <th className="p-4 text-[9px] uppercase font-black text-slate-500 tracking-widest">
                   Actions
@@ -88,22 +88,13 @@ export default function ArtworksPage() {
                     </div>
                   </td>
                   <td className="p-4">
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <Tag size={12} className="text-cyber-cyan" />
-                      <span className="text-[10px] font-mono">{artwork.rfid_tag || 'NON_ASSIGNE'}</span>
-                    </div>
+                    <span className="text-[10px] font-mono text-slate-400">{artwork.room || '—'}</span>
                   </td>
                   <td className="p-4 text-[10px] text-slate-400 font-mono italic">
-                    {artwork.pos_x && artwork.pos_y ? `X:${artwork.pos_x} Y:${artwork.pos_y}` : '--'}
+                    {artwork.positionX && artwork.positionY ? `X:${artwork.positionX} Y:${artwork.positionY}` : '—'}
                   </td>
                   <td className="p-4">
-                    <div className="flex gap-1">
-                      {['Standard', 'Kids', 'Expert'].map(v => (
-                        <span key={v} className="px-1.5 py-0.5 bg-white/5 rounded text-[8px] text-slate-500 uppercase font-bold">
-                          {v}
-                        </span>
-                      ))}
-                    </div>
+                    <span className="text-[10px] font-mono text-slate-400">{artwork.year || '—'}</span>
                   </td>
                   <td className="p-4 text-right">
                     <button 

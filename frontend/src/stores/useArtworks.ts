@@ -1,33 +1,16 @@
 import { create } from 'zustand';
-import { fetchClient, ApiError } from '../services/fetch-client';
+import { artworksService, type Artwork } from '../services/artworks.service';
 
-export type Narration = {
-  id: number;
-  artwork_id: number;
-  version: string;
-  audio_url?: string;
-  text_content?: string;
-};
-
-export type Artwork = {
-  id: number;
-  title: string;
-  artist?: string;
-  description?: string;
-  rfid_tag?: string;
-  pos_x?: number;
-  pos_y?: number;
-  narrations: Narration[];
-};
+export type { Artwork };
 
 interface ArtworkState {
   artworks: Artwork[];
   isLoading: boolean;
   error: string | null;
-  
-  fetchArtworks: (skip?: number, limit?: number) => Promise<void>;
+
+  fetchArtworks: () => Promise<void>;
   createArtwork: (artwork: Partial<Artwork>) => Promise<void>;
-  deleteArtwork: (id: number) => Promise<void>;
+  deleteArtwork: (id: string) => Promise<void>;
 }
 
 export const useArtworks = create<ArtworkState>((set, get) => ({
@@ -35,22 +18,21 @@ export const useArtworks = create<ArtworkState>((set, get) => ({
   isLoading: false,
   error: null,
 
-  fetchArtworks: async (skip = 0, limit = 100) => {
+  fetchArtworks: async () => {
     set({ isLoading: true, error: null });
     try {
-      const artworks = await fetchClient.get<Artwork[]>('/artworks/', { params: { skip, limit } });
+      const artworks = await artworksService.getAll();
       set({ artworks, isLoading: false });
-    } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Impossible de récupérer les œuvres.';
-      set({ error: message, isLoading: false });
+    } catch (err: any) {
+      set({ error: err.message ?? 'Impossible de récupérer les œuvres.', isLoading: false });
     }
   },
 
   createArtwork: async (artwork) => {
     set({ isLoading: true });
     try {
-      const newArtwork = await fetchClient.post<Artwork>('/artworks/', artwork);
-      set({ artworks: [...get().artworks, newArtwork], isLoading: false });
+      const newArtwork = await artworksService.create(artwork);
+      set({ artworks: [newArtwork, ...get().artworks], isLoading: false });
     } catch (err) {
       set({ isLoading: false });
       throw err;
@@ -59,8 +41,8 @@ export const useArtworks = create<ArtworkState>((set, get) => ({
 
   deleteArtwork: async (id) => {
     try {
-      await fetchClient.delete(`/artworks/${id}`);
-      set({ artworks: get().artworks.filter(a => a.id !== id) });
+      await artworksService.delete(id);
+      set({ artworks: get().artworks.filter((a) => a.id !== id) });
     } catch (err) {
       console.error('Delete artwork error:', err);
     }
