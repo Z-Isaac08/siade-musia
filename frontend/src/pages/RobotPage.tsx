@@ -1,17 +1,16 @@
-import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, StopCircle, AlertCircle } from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, StopCircle } from 'lucide-react';
 import { useEffect } from 'react';
 import { useRobot } from '../stores/useRobot';
 
 export default function RobotPage() {
   const { moveRobot, stopRobot, fetchRobotStatus, getAllRobots, error, isLoading } = useRobot();
 
-  // Fetch robot status on mount
   useEffect(() => {
     fetchRobotStatus('musia_001');
   }, [fetchRobotStatus]);
 
   const robots = getAllRobots();
-  const selectedRobot = robots[0]; // First robot as default
+  const selectedRobot = robots[0];
 
   const sendCommand = (linear_x: number, angular_z: number) => {
     moveRobot(linear_x, angular_z).catch(console.error);
@@ -25,6 +24,7 @@ export default function RobotPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-700 h-full flex flex-col">
+      {/* Header */}
       <div className="flex items-center justify-between shrink-0">
         <h2 className="text-3xl font-display font-black text-white uppercase tracking-tighter italic">
           TÉLÉOPÉRATION <span className="text-cyber-cyan">MANUELLE</span>
@@ -45,6 +45,7 @@ export default function RobotPage() {
         </div>
       </div>
 
+      {/* Error banner */}
       {error && (
         <div className="glass p-4 rounded-cyber border border-cyber-red/20 bg-cyber-red/5 flex gap-3">
           <AlertCircle size={16} className="text-cyber-red flex-shrink-0 mt-0.5" />
@@ -53,6 +54,7 @@ export default function RobotPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1 min-h-0">
+        {/* Controls */}
         <div className="glass p-8 rounded-cyber flex flex-col items-center justify-center space-y-8 relative overflow-hidden border border-cyber-cyan/10">
           <h3 className="text-sm font-display font-black text-cyber-cyan uppercase tracking-[0.2em] relative z-10">
             Contrôle de Navigation
@@ -70,6 +72,7 @@ export default function RobotPage() {
               <ArrowUp size={32} className="text-white group-hover:text-cyber-cyan" />
             </button>
             <div />
+
             <button
               onMouseDown={() => sendCommand(0, 1.0)}
               onMouseUp={handleStop}
@@ -95,6 +98,7 @@ export default function RobotPage() {
             >
               <ArrowRight size={32} className="text-white group-hover:text-cyber-cyan" />
             </button>
+
             <div />
             <button
               onMouseDown={() => sendCommand(-0.5, 0)}
@@ -109,7 +113,7 @@ export default function RobotPage() {
           </div>
         </div>
 
-        {/* Info panel */}
+        {/* Status panel */}
         <div className="glass p-6 rounded-cyber border border-white/5 space-y-4">
           <h3 className="text-sm font-display font-black text-slate-300 uppercase tracking-widest">
             Statut du Robot
@@ -135,36 +139,48 @@ export default function RobotPage() {
                 </div>
                 <div>
                   <p className="text-slate-500 uppercase tracking-widest font-bold">Vitesse Lin.</p>
-                  <p className="text-slate-300 font-mono">{selectedRobot.linearVel.toFixed(2)} m/s</p>
+                  <p className="text-slate-300 font-mono">
+                    {selectedRobot.linearVel.toFixed(2)} m/s
+                  </p>
                 </div>
                 <div>
                   <p className="text-slate-500 uppercase tracking-widest font-bold">Vitesse Ang.</p>
-                  <p className="text-slate-300 font-mono">{selectedRobot.angularVel.toFixed(2)} rad/s</p>
+                  <p className="text-slate-300 font-mono">
+                    {selectedRobot.angularVel.toFixed(2)} rad/s
+                  </p>
+                </div>
+              </div>
+
+              {/* Telemetry */}
+              <div className="glass p-6 rounded-cyber space-y-4 mt-4">
+                <h3 className="text-xs font-display font-black text-slate-400 uppercase tracking-[0.2em]">
+                  Télémétrie en direct
+                </h3>
+                <div className="space-y-3">
+                  <div className="p-4 bg-black/20 rounded border border-white/5 font-mono text-xs text-cyber-cyan">
+                    <p>Batterie: {selectedRobot.battery.toFixed(1)}%</p>
+                  </div>
+                  <div className="p-4 bg-black/20 rounded border border-white/5 font-mono text-xs text-cyber-cyan max-h-40 overflow-auto">
+                    <p>Odometry:</p>
+                    <pre>
+                      {JSON.stringify(
+                        {
+                          x: selectedRobot.x,
+                          y: selectedRobot.y,
+                          linearVel: selectedRobot.linearVel,
+                          angularVel: selectedRobot.angularVel,
+                        },
+                        null,
+                        2
+                      )}
+                    </pre>
+                  </div>
                 </div>
               </div>
             </div>
           ) : (
             <p className="text-slate-400 text-xs">Aucun robot disponible</p>
           )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-        <div className="glass p-6 rounded-cyber space-y-6">
-          <h3 className="text-xs font-display font-black text-slate-400 uppercase tracking-[0.2em]">
-            Télémétrie en direct
-          </h3>
-          <div className="space-y-4">
-             <div className="p-4 bg-black/20 rounded border border-white/5 font-mono text-xs text-cyber-cyan">
-                <p>Batterie: {battery !== null ? `${battery.toFixed(1)}%` : '---'}</p>
-             </div>
-             <div className="p-4 bg-black/20 rounded border border-white/5 font-mono text-xs text-cyber-cyan max-h-64 overflow-auto">
-                <p>Odometry:</p>
-                <pre>{odom ? JSON.stringify(odom, null, 2) : 'En attente des données...'}</pre>
-             </div>
-          </div>
         </div>
       </div>
     </div>
